@@ -1,0 +1,17 @@
+# Python & Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*.pyc
+
+# Large Raw Datasets (download via rul-datasets / NASA PCoE)
+datasate/
+readable_datasets/
+*.npy
+*.zip
+*.tar.gz
+
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
