@@ -90,18 +90,27 @@ git clone https://github.com/vk9199kadam-hue/RUL_bearing-.git
 cd RUL_bearing-
 ```
 
-### Step 2: Create a Clean Python Virtual Environment
+### Step 2: Install Python 3.12 (if `python` / `python3` is not found) and Create `.venv`
 *(Use **Python 3.10, 3.11, or 3.12** — avoid Python 3.13+ for `torch 2.2.2` compatibility.)*
+
+If your terminal says `command not found: python` or `python3`:
+* **Mac (Homebrew):** `brew install python@3.12`
+* **Mac / Linux (using `uv`, no system Python needed):** `curl -LsSf https://astral.sh/uv/install.sh | sh` then `uv venv .venv --python 3.12`
+* **Windows:** `winget install Python.Python.3.12` (or install from python.org and check **"Add python.exe to PATH"**)
+* **Ubuntu / Debian:** `sudo apt update && sudo apt install -y python3.12 python3.12-venv`
+
+Create and activate the virtual environment:
 
 **Mac / Linux:**
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 ```
+*(Or if using `uv`: `uv venv .venv --python 3.12 && source .venv/bin/activate`)*
 
 **Windows (PowerShell):**
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
@@ -146,6 +155,7 @@ acc_H,acc_V
 > Always provide **`2,560` rows** (or a multiple of `2,560`) per CSV file for reliable predictions. Very short files (e.g., 8 rows) are zero-padded to `2,560` points, which distorts `Kurtosis` and `Crest Factor`.
 
 ### Troubleshooting
+* **`python: command not found` / `python3: command not found`:** Install Python 3.12 (`brew install python@3.12` on Mac, `py -3.12` / `winget install Python.Python.3.12` on Windows) or use `uv venv .venv --python 3.12`. Once `.venv` is activated, `python` works automatically.
 * **`NumPy 2.x` / `_ARRAY_API not found`:** Run `pip install "numpy<2" "scipy<1.14" "scikit-learn<1.6"`.
 * **`No module named 'requests'`:** Run `pip install requests`.
 * **Port `8501` already in use:** Stop the previous `python app.py` process (`Ctrl+C`) before restarting.
