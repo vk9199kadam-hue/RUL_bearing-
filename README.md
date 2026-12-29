@@ -82,34 +82,60 @@ Each folder represents one physical bearing run-to-failure experiment recorded a
 
 ---
 
-## 5. Complete User Manual
+## 5. Complete User Manual (Step-by-Step Setup)
 
-### Step 1: Installation
+### Step 1: Clone the Repository
 ```bash
 git clone https://github.com/vk9199kadam-hue/RUL_bearing-.git
 cd RUL_bearing-
+```
+
+### Step 2: Create a Clean Python Virtual Environment
+*(Use **Python 3.10, 3.11, or 3.12** — avoid Python 3.13+ for `torch 2.2.2` compatibility.)*
+
+**Mac / Linux:**
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+**Windows (PowerShell):**
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### Step 3: Upgrade `pip` and Install Pinned Dependencies
+`requirements.txt` pins `numpy<2`, `scipy<1.14`, `scikit-learn<1.6`, and `requests` to prevent NumPy 2.x / PyTorch ABI conflicts:
+```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### Step 2: Train the Model
-Training automatically downloads/loads FEMTO into `datasate/` (via `RUL_DATASETS_DATA_ROOT`) and saves trained weights to `bearing_rul_model.pt`:
+### Step 4: Verify Installation
+```bash
+python -c "import torch, lightning, rul_datasets, scipy, sklearn, requests; print('All imports OK!')"
+```
+
+### Step 5: Launch the Real-Time Web Interface (No 3.7 GB Download Needed)
+Because `bearing_rul_model.pt` and `sample_data/` are already included in this repo, you can run predictions immediately:
+```bash
+python app.py
+```
+Open **http://127.0.0.1:8501** in your browser and upload any file from `sample_data/`:
+* `sample_data/Bearing1_4_acc_00001.csv` (Healthy — start of life)
+* `sample_data/Bearing1_4_acc_00700.csv` (Mid-life)
+* `sample_data/Bearing1_4_acc_01400.csv` (Near failure)
+
+### Step 6: *(Optional)* Train on the Full FEMTO / XJTU-SY Dataset
+Training automatically downloads/loads FEMTO (`3.7 GB`) into `datasate/` (via `RUL_DATASETS_DATA_ROOT`) and saves trained weights to `bearing_rul_model.pt`:
 ```bash
 python bearing_rul_pipeline.py --dataset femto --source-fd 1 --target-fd 2 --epochs 15 --batch-size 32 --hi-seq-len 5 --save-ckpt bearing_rul_model.pt
 ```
 * To run on **XJTU-SY** instead: replace `--dataset femto` with `--dataset xjtu_sy`.
 * To store datasets on an external drive: `export RUL_DATASETS_DATA_ROOT="/path/to/external/drive"`.
 
-### Step 3: Launch the Real-Time Web Interface
-```bash
-python app.py
-```
-Open **http://127.0.0.1:8501** in your browser to:
-* Upload any 2-channel or 6-column FEMTO `.csv` file, or
-* Click **"Load FEMTO Bearing1_4 Sample"** to inspect waveforms, the 20 Health Indicators, and predicted RUL.
-
-### Step 4: Input CSV Format Requirements
+### Step 7: Input CSV Format Requirements
 `app.py` supports both **6-column FEMTO CSVs** (`hour,min,sec,usec,acc_H,acc_V`) and **2-column sensor CSVs** (`acc_H,acc_V`), comma or semicolon separated:
 ```csv
 acc_H,acc_V
@@ -118,6 +144,11 @@ acc_H,acc_V
 ```
 > [!IMPORTANT]
 > Always provide **`2,560` rows** (or a multiple of `2,560`) per CSV file for reliable predictions. Very short files (e.g., 8 rows) are zero-padded to `2,560` points, which distorts `Kurtosis` and `Crest Factor`.
+
+### Troubleshooting
+* **`NumPy 2.x` / `_ARRAY_API not found`:** Run `pip install "numpy<2" "scipy<1.14" "scikit-learn<1.6"`.
+* **`No module named 'requests'`:** Run `pip install requests`.
+* **Port `8501` already in use:** Stop the previous `python app.py` process (`Ctrl+C`) before restarting.
 
 ---
 
@@ -128,7 +159,9 @@ RUL_bearing-/
 ├── app.py                    # Real-time web dashboard & /api/predict server (port 8501)
 ├── bearing_rul_model.pt      # Pre-trained FEMTO weights (8,897 params, ~36 KB)
 ├── requirements.txt          # Verified Python dependencies
+├── sample_data/              # Real 2,560-row FEMTO Bearing1_4 CSVs (start, mid, near-failure)
+├── readable_datasets/        # All 14 FEMTO runs as readable Health Indicator & RUL CSVs (features/ & targets/)
 ├── sample_vibration_input.csv# Example 6-column CSV format
-├── README.md                 # Full documentation & user manual
+├── README.md                 # Full documentation & step-by-step user manual
 └── .gitignore                # Excludes .venv/ and multi-GB datasate/ raw files
 ```
