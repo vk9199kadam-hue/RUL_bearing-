@@ -6,7 +6,6 @@ __pycache__/
 
 # Large Raw Datasets (download via rul-datasets / NASA PCoE)
 datasate/
-readable_datasets/
 *.npy
 *.zip
 *.tar.gz
