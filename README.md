@@ -82,7 +82,36 @@ Each folder represents one physical bearing run-to-failure experiment recorded a
 
 ---
 
-## 5. Complete User Manual (Step-by-Step Setup)
+## 5. Complete User Manual (Zero-Error Team Setup with `uv`)
+
+The easiest way for your whole team to clone and run this project—even on a laptop **without Python installed**—is with **`uv`** (`pyproject.toml` + `uv.lock` + `.python-version`):
+
+### Option A: Recommended Team Setup (`uv`) — 3 Commands Total
+
+1. **Install `uv` (one-time, if not installed):**
+   * **Mac / Linux:** `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   * **Windows (PowerShell):** `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+
+2. **Clone & sync exact Python `3.12` + locked dependencies:**
+   ```bash
+   git clone https://github.com/vk9199kadam-hue/RUL_bearing-.git
+   cd RUL_bearing-
+   uv sync
+   ```
+   *(This automatically downloads Python `3.12`, creates `.venv`, and installs the exact `uv.lock` versions—no `python3` or NumPy errors!)*
+
+3. **Run the Real-Time Web Interface immediately:**
+   ```bash
+   uv run app.py
+   ```
+   Open **http://127.0.0.1:8501** in your browser and upload any file from `sample_data/` (`Bearing1_4_acc_00001.csv`, `acc_00700.csv`, `acc_01400.csv`).
+
+* **Verify imports anytime:** `uv run python -c "import torch, lightning, rul_datasets, scipy, sklearn, requests; print('All imports OK!')"`
+* **Re-train on FEMTO (`3.7 GB`):** `uv run bearing_rul_pipeline.py --dataset femto --source-fd 1 --target-fd 2 --epochs 15 --batch-size 32 --hi-seq-len 5 --save-ckpt bearing_rul_model.pt`
+
+---
+
+### Option B: Manual Setup (`pip` + `venv`)
 
 ### Step 1: Clone the Repository
 ```bash
@@ -172,6 +201,9 @@ RUL_bearing-/
 ├── sample_data/              # Real 2,560-row FEMTO Bearing1_4 CSVs (start, mid, near-failure)
 ├── readable_datasets/        # All 14 FEMTO runs as readable Health Indicator & RUL CSVs (features/ & targets/)
 ├── sample_vibration_input.csv# Example 6-column CSV format
+├── pyproject.toml            # uv project configuration & pinned dependencies
+├── uv.lock                   # Locked dependency tree for reproducible team setup
+├── .python-version           # Pins Python 3.12 automatically for uv
 ├── README.md                 # Full documentation & step-by-step user manual
 └── .gitignore                # Excludes .venv/ and multi-GB datasate/ raw files
 ```
