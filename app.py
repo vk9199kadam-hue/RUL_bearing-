@@ -22,7 +22,7 @@ from bearing_rul_pipeline import (
 )
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
-SAMPLE_CSV = os.path.join(
+_DEFAULT_SAMPLE = os.path.join(
     PROJECT_ROOT,
     "datasate",
     "FEMTOBearingDataSet",
@@ -30,9 +30,19 @@ SAMPLE_CSV = os.path.join(
     "Bearing1_4",
     "acc_00001.csv",
 )
+SAMPLE_CSV = (
+    _DEFAULT_SAMPLE
+    if os.path.exists(_DEFAULT_SAMPLE)
+    else os.path.join(PROJECT_ROOT, "sample_data", "Bearing1_4_acc_00001.csv")
+)
 CKPT_PATH = os.path.join(PROJECT_ROOT, "bearing_rul_model.pt")
-SCALER_PATH = os.path.join(
+_DEFAULT_SCALER = os.path.join(
     PROJECT_ROOT, "datasate", "FEMTOBearingDataSet", "scaler_1_[1, 2].pkl"
+)
+SCALER_PATH = (
+    _DEFAULT_SCALER
+    if os.path.exists(_DEFAULT_SCALER)
+    else os.path.join(PROJECT_ROOT, "sample_data", "scaler_1_[1, 2].pkl")
 )
 SCALER = joblib.load(SCALER_PATH) if os.path.exists(SCALER_PATH) else None
 
