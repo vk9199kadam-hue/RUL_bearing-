@@ -114,6 +114,7 @@ Or run the 3 commands manually in **PowerShell**:
    Open **http://127.0.0.1:8501** in your browser and upload any file from `sample_data/` (`Bearing1_4_acc_00001.csv`, `acc_00700.csv`, `acc_01400.csv`).
 
 * **Mac / Linux (`uv`):** `curl -LsSf https://astral.sh/uv/install.sh | sh` $\rightarrow$ `uv sync` $\rightarrow$ `uv run app.py`
+* **Run fast 12-sample evaluation:** `uv run test_sample_model.py`
 * **Verify imports anytime:** `uv run python -c "import torch, lightning, rul_datasets, scipy, sklearn, requests; print('All imports OK!')"`
 * **Re-train on FEMTO (`3.7 GB`):** `uv run bearing_rul_pipeline.py --dataset femto --source-fd 1 --target-fd 2 --epochs 15 --batch-size 32 --hi-seq-len 5 --save-ckpt bearing_rul_model.pt`
 
@@ -204,9 +205,10 @@ acc_H,acc_V
 RUL_bearing-/
 ├── bearing_rul_pipeline.py   # Feature extractor, LightweightBearingRULNet, cross-condition training CLI
 ├── app.py                    # Real-time web dashboard & /api/predict server (port 8501)
+├── test_sample_model.py      # Fast evaluation script across all 12 demo sample datasets
 ├── bearing_rul_model.pt      # Pre-trained FEMTO weights (8,897 params, ~36 KB)
 ├── requirements.txt          # Verified Python dependencies
-├── sample_data/              # Real 2,560-row FEMTO Bearing1_4 CSVs (start, mid, near-failure)
+├── sample_data/              # 12 real 2,560-row FEMTO CSVs (all 3 conditions) + scaler_1_[1, 2].pkl
 ├── readable_datasets/        # All 14 FEMTO runs as readable Health Indicator & RUL CSVs (features/ & targets/)
 ├── sample_vibration_input.csv# Example 6-column CSV format
 ├── setup_windows.ps1         # One-click Windows PowerShell setup & launcher
@@ -216,6 +218,3 @@ RUL_bearing-/
 ├── README.md                 # Full documentation & step-by-step user manual
 └── .gitignore                # Excludes .venv/ and multi-GB datasate/ raw files
 ```
-#   r e m a i n i n g _ u s e f u l _ l i f e _ o f _ b e a r i n g  
- #   r e m a i n i n g _ u s e f u l _ l i f e _ o f _ b e a r i n g  
- 
